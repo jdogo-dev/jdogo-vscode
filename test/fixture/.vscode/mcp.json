@@ -1,0 +1,6 @@
+{
+  // fixture for the wrap test
+  "servers": {
+    "echo": { "type": "stdio", "command": "node", "args": ["-e", "process.stdin.resume()"] }
+  }
+}

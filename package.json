@@ -1,0 +1,119 @@
+{
+  "name": "jdogo",
+  "displayName": "JDogo: fewer tokens for agents",
+  "description": "Connect Copilot agent mode to your data files, Datadog, Grafana, Prometheus and Sentry through the JDogo MCP proxy, and convert JSON to JDogo with live token counts.",
+  "version": "0.1.0",
+  "publisher": "jdogo-dev",
+  "license": "Apache-2.0",
+  "homepage": "https://jdogo.dev/docs/vscode",
+  "repository": { "type": "git", "url": "https://github.com/jdogo-dev/jdogo-vscode.git" },
+  "bugs": { "url": "https://github.com/jdogo-dev/jdogo-vscode/issues" },
+  "icon": "media/icon.png",
+  "engines": { "vscode": "^1.101.0" },
+  "categories": ["AI", "Chat", "Programming Languages", "Formatters"],
+  "keywords": ["mcp", "jdogo", "tokens", "datadog", "grafana", "prometheus", "sentry", "copilot", "agent", "json"],
+  "main": "./dist/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      { "id": "jdogo", "label": "JDogo" }
+    ],
+    "commands": [
+      { "command": "jdogo.addConnector", "title": "Add a connector (Datadog, Grafana, Prometheus, Sentry, any MCP server)", "category": "JDogo" },
+      { "command": "jdogo.removeConnector", "title": "Remove a connector", "category": "JDogo" },
+      { "command": "jdogo.signIn", "title": "Set or change a connector's token", "category": "JDogo" },
+      { "command": "jdogo.toggleLens", "title": "Turn Data Lens on or off for this workspace", "category": "JDogo" },
+      { "command": "jdogo.wrapMcpJson", "title": "Put the proxy in front of the servers in .vscode/mcp.json", "category": "JDogo" },
+      { "command": "jdogo.unwrapMcpJson", "title": "Remove the proxy from .vscode/mcp.json", "category": "JDogo" },
+      { "command": "jdogo.convertToJDogo", "title": "Convert JSON to JDogo", "category": "JDogo", "icon": "$(arrow-swap)" },
+      { "command": "jdogo.convertToJson", "title": "Convert JDogo to JSON", "category": "JDogo" },
+      { "command": "jdogo.compare", "title": "Compare tokens: JSON and JDogo", "category": "JDogo" },
+      { "command": "jdogo.report", "title": "Show what the proxy saved (report)", "category": "JDogo" },
+      { "command": "jdogo.doctor", "title": "Check the setup (doctor)", "category": "JDogo" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "jdogo.convertToJDogo", "when": "resourceLangId == json || resourceLangId == jsonl", "group": "navigation@90" }
+      ],
+      "editor/context": [
+        { "command": "jdogo.convertToJDogo", "when": "editorLangId == json || editorLangId == jsonl", "group": "jdogo@1" },
+        { "command": "jdogo.convertToJson", "when": "editorLangId == jdogo", "group": "jdogo@1" }
+      ],
+      "explorer/context": [
+        { "command": "jdogo.convertToJDogo", "when": "resourceExtname == .json || resourceExtname == .jsonl", "group": "jdogo@1" }
+      ]
+    },
+    "configuration": {
+      "title": "JDogo",
+      "properties": {
+        "jdogo.lens.enabled": { "type": "boolean", "default": true, "markdownDescription": "Offer **Data Lens** over each workspace folder: agents query CSV, TSV, JSON and JSONL files exactly instead of reading them whole. Files stay on your machine." },
+        "jdogo.connectors": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "MCP servers that run behind the JDogo proxy. Add them with **JDogo: Add a connector**; tokens are kept in VS Code's secret storage, never here.",
+          "items": {
+            "type": "object",
+            "required": ["kind", "name"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["datadog", "grafana", "prometheus", "sentry", "custom"] },
+              "name": { "type": "string", "description": "Name shown in the MCP server list." },
+              "site": { "type": "string", "description": "Datadog site: US1, US3, US5, EU1, AP1, AP2 or UK1." },
+              "toolsets": { "type": "string", "description": "Datadog toolsets, comma separated (for example core,apm,logs). Empty: Datadog's default." },
+              "auth": { "type": "string", "enum": ["browser", "token"], "description": "Datadog and Sentry: sign in in the browser, or use an access token." },
+              "url": { "type": "string", "description": "Grafana or Prometheus address." },
+              "command": { "type": "string", "description": "Custom: the server command." },
+              "args": { "type": "array", "items": { "type": "string" }, "description": "Custom: the server arguments." },
+              "env": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Extra environment variables (not secrets)." },
+              "adaptive": { "type": "boolean", "default": true, "description": "Adaptive mode: large lists become handles the agent queries exactly." }
+            }
+          }
+        },
+        "jdogo.proxyVersion": { "type": "string", "default": "4", "markdownDescription": "Version of `@jdogo/mcp-proxy` that npx runs (`4` means the newest 4.x)." },
+        "jdogo.convert.mode": { "type": "string", "enum": ["readable", "compact"], "default": "readable", "markdownDescription": "`readable` keeps every value in full and is best for models; `compact` is the smallest text." },
+        "jdogo.statusBar.enabled": { "type": "boolean", "default": true, "description": "Show the token saving for the open JSON file in the status bar." }
+      }
+    },
+    "languages": [
+      { "id": "jdogo", "aliases": ["JDogo", "jdogo"], "extensions": [".jdogo", ".jdg"], "configuration": "./language-configuration.json" }
+    ],
+    "grammars": [
+      { "language": "jdogo", "scopeName": "source.jdogo", "path": "./syntaxes/jdogo.tmLanguage.json" }
+    ],
+    "walkthroughs": [
+      {
+        "id": "jdogo.start",
+        "title": "Get started with JDogo",
+        "description": "Cut what your agent spends on tool results, in three steps.",
+        "steps": [
+          { "id": "lens", "title": "Query your data files", "description": "Data Lens is already offered for this folder. Open Copilot Chat in **Agent** mode, pick the tools icon and turn on **JDogo Data Lens**, then ask about any CSV or JSON file.\n[Open Chat](command:workbench.action.chat.open)", "media": { "markdown": "media/walkthrough/lens.md" } },
+          { "id": "connect", "title": "Connect Datadog, Grafana, Prometheus or Sentry", "description": "Answer two or three questions; the server runs behind the proxy, so large metrics and logs reach the agent as a short handle it can query exactly.\n[Add a connector](command:jdogo.addConnector)", "media": { "markdown": "media/walkthrough/connect.md" } },
+          { "id": "wrap", "title": "Already have MCP servers?", "description": "Put the proxy in front of the servers in `.vscode/mcp.json`. It can be undone with one command.\n[Wrap my servers](command:jdogo.wrapMcpJson)", "media": { "markdown": "media/walkthrough/wrap.md" } },
+          { "id": "convert", "title": "See the saving on your own JSON", "description": "Open a JSON file: the status bar shows its tokens as JSON and as JDogo.\n[Compare an open file](command:jdogo.compare)", "media": { "markdown": "media/walkthrough/convert.md" } }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node scripts/build.mjs --tests && node --test out/test/unit/*.test.js",
+    "test:vscode": "node scripts/build.mjs && node scripts/build.mjs --tests && node out/test/run-vscode.js",
+    "test": "npm run typecheck && npm run test:unit",
+    "package": "npm run build && vsce package --no-dependencies",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "jdogo": "3.1.1",
+    "js-tiktoken": "1.0.21",
+    "jsonc-parser": "3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.101.0",
+    "@vscode/test-electron": "2.5.2",
+    "@vscode/vsce": "3.6.2",
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3"
+  }
+}

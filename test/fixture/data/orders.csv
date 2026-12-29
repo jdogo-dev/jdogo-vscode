@@ -1,0 +1,4 @@
+order_id,status,amount
+A1,paid,10.5
+A2,open,3
+A3,paid,7.25

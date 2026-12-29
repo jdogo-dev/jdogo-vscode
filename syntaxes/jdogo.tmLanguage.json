@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "JDogo",
+  "scopeName": "source.jdogo",
+  "patterns": [
+    { "name": "comment.line.number-sign.jdogo", "match": "^\\s*#.*$" },
+    { "name": "keyword.control.directive.jdogo", "match": "^!JDOGO/\\d+|(?<=\\s|^)@(mode|doc|context|tenant|base|version|end|types|dict|schema)\\b" },
+    { "name": "entity.name.tag.header.jdogo", "match": "^@[^\\n]*", "captures": {} },
+    { "name": "string.quoted.double.jdogo", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.jdogo", "match": "\\\\." }] },
+    { "name": "constant.numeric.jdogo", "match": "(?<=^|[,|:\\[(=\\s])-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?(?=$|[,|\\])\\s])" },
+    { "name": "constant.language.jdogo", "match": "(?<=^|[,|:\\[(=\\s])(true|false|null|T|F|~)(?=$|[,|\\])\\s])" },
+    { "name": "support.type.property-name.jdogo", "match": "^[A-Za-z_][\\w.]*(?=\\s*[:=(\\[{])" },
+    { "name": "punctuation.separator.jdogo", "match": "[,|]" },
+    { "name": "markup.inserted.delta.jdogo", "match": "^\\+.*$" },
+    { "name": "markup.deleted.delta.jdogo", "match": "^-.*$" },
+    { "name": "markup.changed.delta.jdogo", "match": "^~.*$" }
+  ]
+}
