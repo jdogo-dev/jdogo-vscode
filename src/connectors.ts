@@ -110,7 +110,9 @@ export function serverSpec(c: Connector, proxyVersion: string | undefined, secre
   const up = upstream(c);
   const env = { ...up.env };
   const se = secretEnv(c);
-  if (se && secret) env[se] = se === 'JDOGO_REMOTE_AUTH' ? `Bearer ${secret}` : secret;
+  // Sentry's remote server takes user auth tokens as "Sentry-Bearer"; it keeps "Bearer" for its own OAuth tokens.
+  const scheme = c.kind === 'sentry' ? 'Sentry-Bearer' : 'Bearer';
+  if (se && secret) env[se] = se === 'JDOGO_REMOTE_AUTH' ? `${scheme} ${secret}` : secret;
   const args = ['-y', proxyPackage(proxyVersion)];
   if (c.adaptive !== false) args.push('--adaptive');
   args.push('--', up.command, ...up.args);
