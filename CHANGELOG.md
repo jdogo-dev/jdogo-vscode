@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-31)
 
 - Data Lens over each workspace folder, offered to Copilot agent mode.
 - Connectors: Datadog, Grafana, Prometheus, Sentry and any MCP server, behind the JDogo proxy.
