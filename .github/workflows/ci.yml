@@ -30,6 +30,8 @@ jobs:
       - name: Typecheck and unit tests (connectors, mcp.json wrap, convert)
         run: npm test
       - name: Package the extension
+        # vsce 4 needs Node 22 or later
+        if: matrix.node-version == 22
         run: npx vsce package --no-dependencies -o jdogo.vsix && npx vsce ls --no-dependencies
 
   vscode:
