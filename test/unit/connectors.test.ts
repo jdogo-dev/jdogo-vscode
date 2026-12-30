@@ -25,6 +25,13 @@ test('Datadog with a token: header from the environment, never in the arguments'
   assert.ok(!shellLine(s).includes('secret-token-123'));
 });
 
+test('Sentry with a token: Sentry-Bearer header, never in the arguments', () => {
+  const s = serverSpec({ kind: 'sentry', name: 'S', auth: 'token' }, '4', 'sntryu_abc');
+  assert.ok(!s.args.join(' ').includes('sntryu_abc'));
+  assert.deepEqual(s.args.slice(-4), ['https://mcp.sentry.dev/mcp', '--header', 'Authorization:${JDOGO_REMOTE_AUTH}', '--no-oauth']);
+  assert.equal(s.env.JDOGO_REMOTE_AUTH, 'Sentry-Bearer sntryu_abc');
+});
+
 test('Grafana, Prometheus, Sentry and custom', () => {
   const g = serverSpec({ kind: 'grafana', name: 'G', url: 'http://localhost:3000/' }, '4', 'glsa_x');
   assert.deepEqual(g.args.slice(-2), ['uvx', 'mcp-grafana']);

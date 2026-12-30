@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sentry connector with a token: send it as `Sentry-Bearer`, as Sentry's remote MCP server expects (`Bearer` is kept for its OAuth sign-in).
+
 ## 0.1.0 (2026-12-31)
 
 - Data Lens over each workspace folder, offered to Copilot agent mode.
