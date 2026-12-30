@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "publisher": "jdogo-dev",
   "license": "Apache-2.0",
-  "homepage": "https://jdogo.dev/docs/vscode",
+  "homepage": "https://github.com/jdogo-dev/jdogo-vscode#readme",
   "repository": { "type": "git", "url": "https://github.com/jdogo-dev/jdogo-vscode.git" },
   "bugs": { "url": "https://github.com/jdogo-dev/jdogo-vscode/issues" },
   "icon": "media/icon.png",
