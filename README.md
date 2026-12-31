@@ -55,8 +55,9 @@ environment variables, never as command-line arguments.
 
 - With a wrong Datadog or Sentry token, `mcp-remote` stops with a 401 error but stays running, so VS Code may show the
   server as starting. Fix the token with **JDogo: Set or change a connector's token** and restart the server.
-- The Datadog and Sentry connectors have been tested against a local server with the same transport and token
-  sign-in, not yet against a real Datadog or Sentry account.
+- Datadog's server already sends compact tables and caps each reply, so the proxy passes its results through
+  unchanged; ask Datadog's own `analyze_datadog_logs` for counts. Tested on a Datadog account (EU1) on 31 December 2026.
+  Sentry returns JSON, which the proxy shortens (Sentry tested with browser and token sign-in the same day).
 
 JDogo is not affiliated with Datadog, Grafana Labs, Sentry or the Prometheus project.
 

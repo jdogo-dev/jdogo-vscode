@@ -2,7 +2,7 @@
   "name": "jdogo",
   "displayName": "JDogo: fewer tokens for agents",
   "description": "Connect Copilot agent mode to your data files, Datadog, Grafana, Prometheus and Sentry through the JDogo MCP proxy, and convert JSON to JDogo with live token counts.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "jdogo-dev",
   "license": "Apache-2.0",
   "homepage": "https://github.com/jdogo-dev/jdogo-vscode#readme",
